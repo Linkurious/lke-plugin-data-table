@@ -17,8 +17,7 @@
     createHTML: function createHTML(input) {
       return String(input)
           .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/&/g, '&amp;');
+          .replace(/>/g, '&gt;');
     }
   });
 })();
