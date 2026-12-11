@@ -1,6 +1,15 @@
 'use strict';
 const bodyParser = require('body-parser');
 
+/**
+ * Explanation of the CSP policy in index.html:
+ * - `script-src 'self'`: Scripts may only load from the plugin’s own origin.
+ * - `object-src 'none'`: Disables plugins such as <object>, <embed>, and <applet>.
+ * - `base-uri 'self'`: Restricts <base> URLs to the plugin’s own origin.
+ * - `require-trusted-types-for 'script'`: Requires Trusted Types for DOM APIs that execute or interpret scripts
+ * - `trusted-types default`: Allows a Trusted Types policy named "default", used to sanitize untrusted values
+ */
+
 module.exports = function configureRoutes(options) {
   options.router.use(bodyParser.json({limit: '50mb', extended: true}));
 
@@ -27,7 +36,7 @@ module.exports = function configureRoutes(options) {
    * @param itemType
    * @param properties
    * @param delimiter
-   * @returns {{message: string}|{message: string}|{message: string}|null|{message: string}}
+   * @returns {{message: string}|null}
    */
   function checkPluginsConfiguration(schemaTypes, entityType, itemType, properties, delimiter) {
     if (entityType && entityType !== 'node' && entityType !== 'edge') {
@@ -41,7 +50,7 @@ module.exports = function configureRoutes(options) {
     if (properties && (!Array.isArray(properties) || properties.length === 0)) {
       return {message: 'Invalid plugin configuration “properties” (must be a non-empty array of property names)'};
     }
-    if (delimiter && delimiter.length != 1) {
+    if (delimiter && delimiter.length !== 1) {
       return {message: 'Invalid plugin configuration “delimiter” (only one character is allowed)'};
     }
     return null;

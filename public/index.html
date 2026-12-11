@@ -3,6 +3,9 @@
 
 <head>
     <meta charset="utf-8">
+    <!-- Defense in depth against XSS: no inline script, and Trusted Types for HTML sinks (see js/trusted-types.js) -->
+    <meta http-equiv="Content-Security-Policy"
+          content="script-src 'self'; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'; trusted-types default">
     <title>Data-table plugin</title>
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,6 +91,7 @@
 </div>
 
 <!--------------------Script-------------------->
+<script src="./js/trusted-types.js"></script>
 <script src="./js/vendor/tabulator.min.js"></script>
 <script src="./js/main.js"></script>
 
