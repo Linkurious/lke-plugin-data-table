@@ -277,17 +277,50 @@ async function validatePluginConfiguration() {
 }
 
 /**
- * check the length of the table text and truncate it if is longer than 38
- * @param cell
+ * convert a graph value (string, number, boolean, array...) to the plain text to display.
+ * null and undefined are displayed as an empty text.
+ * @param value : any
  * @returns {string}
  */
-function formatTableCell(cell) {
-   cell.getElement().setAttribute("dir", "auto"); //Add support for right to left text
+function valueToText(value) {
+  return value === null || value === undefined ? '' : String(value);
+}
 
-    if (isShowingLongValues) {
-        return cell.getValue();
-    }
-    return truncateText(cell.getValue(), 38);
+/**
+ * create an element that displays the text as is.
+ * Graph values (property keys and values) are user data: they must never be interpreted as HTML.
+ * Tabulator inserts the strings returned by the formatters with innerHTML, but it appends the DOM nodes as they are,
+ * so the text is set with textContent on an element.
+ * @param text : string
+ * @returns {HTMLSpanElement}
+ */
+function createTextElement(text) {
+  const element = document.createElement('span');
+  element.textContent = text;
+  return element;
+}
+
+/**
+ * return the text to display in a table cell or in a column header:
+ * the text is truncated if it is longer than 38, unless the long values must be shown
+ * @param value : any
+ * @param showLongValues : boolean
+ * @returns {string}
+ */
+function getDisplayedText(value, showLongValues) {
+  const text = valueToText(value);
+  return showLongValues ? text : truncateText(text, 38);
+}
+
+/**
+ * format a table cell or a column title (cell formatter and titleFormatter).
+ * It returns a DOM element (not a string) so that the graph value is displayed as text and never as HTML.
+ * @param cell
+ * @returns {HTMLSpanElement}
+ */
+function formatTableCell(cell) {
+  cell.getElement().setAttribute('dir', 'auto'); // Add support for right to left text
+  return createTextElement(getDisplayedText(cell.getValue(), isShowingLongValues));
 }
 
 /**
@@ -809,4 +842,9 @@ async function main() {
     }
 }
 
-main();
+// expose the formatting helpers to the unit tests (Node.js); in the browser, `module` is not defined
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {valueToText, createTextElement, getDisplayedText, formatTableCell, truncateText};
+} else {
+  main();
+}
