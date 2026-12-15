@@ -15,6 +15,7 @@
   }
   window.trustedTypes.createPolicy('default', {
     createHTML: function createHTML(input) {
+      // avoid double escaping entities: only escape "<" and ">", do not escape "&"
       return String(input)
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
