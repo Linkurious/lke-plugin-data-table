@@ -1,6 +1,6 @@
 {
   "name": "data-table",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "pluginApiVersion": "1.0.0",
   "publicRoute": "public",
   "singlePageAppIndex": "index.html",
